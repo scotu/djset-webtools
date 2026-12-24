@@ -1,3 +1,14 @@
-pnpm compile
-pnpm test
-pnpm exec lint-staged
+set -eu
+export PATH="$PWD/node_modules/.bin:$PATH"
+lint-staged
+gitleaks git --pre-commit --staged --redact --no-banner
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+ln -s "$PWD/node_modules" "$snapshot/node_modules"
+(
+  cd "$snapshot"
+  wxt prepare
+  tsc --noEmit
+  vitest run
+)

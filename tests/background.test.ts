@@ -230,3 +230,15 @@ describe('selectBestTracklist', () => {
     expect(CONFIDENCE_THRESHOLD).toBeLessThan(1);
   });
 });
+
+it('matches a saved results page only when the query identifies the set', () => {
+  const page = `<div id="searchResults">
+    <a href="/dj/artist">Cedar Radio</a>
+    <a href="/tracklist/abc/cedar-radio.html"><span>Cedar Radio</span> Porto 2026</a>
+  </div>`;
+  const parsed = parseTracklistResults(page);
+  expect(selectBestTracklist(parsed, 'Cedar Radio Porto 2026')).toBe(
+    'https://www.1001tracklists.com/tracklist/abc/cedar-radio.html',
+  );
+  expect(selectBestTracklist(parsed, 'Cedar Morning Tokyo')).toBeNull();
+});
