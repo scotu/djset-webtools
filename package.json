@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check": "pnpm compile && pnpm test && pnpm build && pnpm build:firefox && node scripts/check-manifests.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",

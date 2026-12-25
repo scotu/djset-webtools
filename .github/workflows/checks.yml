@@ -1,0 +1,24 @@
+name: Browser checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify both browser builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - run: npm install --global pnpm@10.27.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check

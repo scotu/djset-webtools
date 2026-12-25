@@ -250,3 +250,32 @@ If 1001tracklists redesigns their site, these may need updating.
 | [Playwright](https://playwright.dev) | E2E tests |
 | [@webext-core/messaging](https://webext-core.aklinker1.io/messaging/) | Typed cross-context messaging |
 | [@webext-core/fake-browser](https://webext-core.aklinker1.io/fake-browser/) | Browser API mock for unit tests |
+
+## Deterministic PR checks
+
+Use Node 26.13.1, pnpm 10.27.0 and Gitleaks 8.30.1. Run
+`pnpm install --frozen-lockfile` in a fresh clone for WXT and Husky.
+With a separate hook manager use `HUSKY=0 pnpm install --frozen-lockfile`
+and chain `sh .husky/pre-commit` without removing the existing secret
+scan (t-ehu). The hook retains lint-staged formatting, scans staged secrets,
+then runs WXT preparation, TypeScript and Vitest against an index export.
+Fix the reported file, stage it and rerun the hook. WXT needs local
+loopback port access. No live site is required.
+
+Run **`pnpm check`** on a clean candidate for the same type and unit
+checks plus both production builds and manifest validation. Review new
+host patterns, optional permissions and content matches before updating
+the expected sets. A synthetic saved results page covers a matching
+query and a weak match. Real browser behavior remains separate because
+the Playwright suite includes live sites. Public PRs use the standard
+Linux runner. The workflow does not publish artifacts or releases.
+The check remains advisory until required on the branch (t-klp.27).
+
+Following commandcenter t-klp.21, t-klp.23 and t-klp.1, adding an unexpected
+tabs permission failed independently on Chrome and Firefox. Restoring each
+manifest passed. A ten-run pilot using pnpm wrappers took 6.51 s median
+and 23.73 s worst under concurrent builds. Calling locked tools directly
+retained the existing checks and took 4.03 s on the staged change. Budget
+extra time under load. Full verification took 5.16 s for 40 tests and
+both builds on this Mac. Hosted timings and Firefox runtime behavior
+remain unverified.
